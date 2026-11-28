@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { emuAtlas, soldierProne, meredithCU, wheatTex, grassTex, puffTex, flashTex } from './draw.js';
+import { emuAtlas, soldierProne, meredithCU, wheatTex, grassTex, puffTex, flashTex, birdTex } from './draw.js';
 
 const W = 1920, H = 1080, FPS = 30, END = 37.5;
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
@@ -94,6 +94,53 @@ for (const [x, z, s] of [[-26, -8, 1.3], [-31, 6, 1.1], [-22, 12, .9], [19, -4, 
 for (let z = -60; z < 4; z += 3.2) { const p = inked(new THREE.CylinderGeometry(.06, .07, 1.3, 6), toon(0x8b6a44), 1.2, false); p.position.set(14, .65, z); scene.add(p); }
 for (const y of [.5, .9]) { const w = new THREE.Mesh(new THREE.BoxGeometry(.02, .02, 64), new THREE.MeshBasicMaterial({ color: 0x3a3030 })); w.position.set(14, y, -28); scene.add(w); }
 
+// ---------------- far hills, clouds
+{ const hillMat = new THREE.MeshLambertMaterial({ color: 0xa08aa6 });
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2 + rnd() * .15, R = 240 + rnd() * 50;
+    const h = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), hillMat); h.scale.set(40 + rnd() * 50, 8 + rnd() * 12, 25 + rnd() * 20);
+    h.position.set(Math.cos(a) * R, -2, Math.sin(a) * R); h.rotation.y = -a; scene.add(h); } }
+const clouds = [];
+{ const cm = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xffe2c2, emissiveIntensity: 0.45, fog: false });
+  for (let i = 0; i < 14; i++) { const c = new THREE.Group();
+    for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(5 + rnd() * 6, 14, 10), cm); s.position.set(k * 7 - 18 + rnd() * 3, rnd() * 3, rnd() * 5); s.scale.y = .6; c.add(s); }
+    const a = rnd() * Math.PI * 2, R = 120 + rnd() * 140; c.position.set(Math.cos(a) * R, 55 + rnd() * 35, Math.sin(a) * R); c.lookAt(0, c.position.y, 0); clouds.push(c); scene.add(c); } }
+
+// ---------------- ground scatter: rocks, saltbush, logs (instanced, with ink hulls)
+function scatter(geo, mat, n, place, inkS = 1.08) {
+  const P = []; for (let i = 0; i < n * 3 && P.length < n; i++) { const p = place(); if (p) P.push(p); }
+  const a = new THREE.InstancedMesh(geo, mat, P.length), b = new THREE.InstancedMesh(geo, INKMAT, P.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+  P.forEach(([x, y, z, s, sy, r], i) => { q.setFromEuler(new THREE.Euler(0, r, 0)); m.compose(V(x, y, z), q, V(s, s * sy, s)); a.setMatrixAt(i, m);
+    m.compose(V(x, y, z), q, V(s * inkS, s * sy * inkS, s * inkS)); b.setMatrixAt(i, m); });
+  a.castShadow = a.receiveShadow = true; scene.add(a, b); }
+const clearOf = (x, z) => Math.hypot(x - DAM.x, z - DAM.z) > 10.5 && !(Math.abs(x - 0.3) < 4.5 && Math.abs(z - 9) < 3.5) && !(Math.abs(x) < 3 && z > -6 && z < 6);
+scatter(new THREE.DodecahedronGeometry(0.35, 0), toon(0x9a6a4e), 160, () => { const x = -60 + rnd() * 120, z = -6 + rnd() * 70; return clearOf(x, z) ? [x, 0.05, z, .4 + rnd() * 1.1, .55, rnd() * 6] : null; });
+scatter(new THREE.IcosahedronGeometry(0.5, 1), toon(0x93a07e), 140, () => { const x = -60 + rnd() * 120, z = -5 + rnd() * 70; return clearOf(x, z) ? [x, 0.15, z, .5 + rnd() * .9, .6, rnd() * 6] : null; }, 1.06);
+scatter(new THREE.IcosahedronGeometry(0.5, 1), toon(0xa9a483), 90, () => { const x = -60 + rnd() * 120, z = -5 + rnd() * 70; return clearOf(x, z) ? [x, 0.15, z, .4 + rnd() * .7, .55, rnd() * 6] : null; }, 1.06);
+for (const [x, z, r] of [[8, 4, 0.4], [-7, 16, 1.2], [22, 14, 2.2], [-30, 18, 0.7]]) { const l = inked(new THREE.CylinderGeometry(0.22, 0.28, 3.4, 8), toon(0xbfae95), 1.08); l.rotation.set(0, r, Math.PI / 2); l.position.set(x, 0.24, z); scene.add(l); }
+// a broken wire fence along the edge of the wheat (the emus have flattened a gap in front of the guns)
+for (let x = -44; x < 13; x += 3.1) { if (x > -5 && x < 5) continue; const p = inked(new THREE.CylinderGeometry(.06, .07, 1.25, 6), toon(0x8b6a44), 1.2, false); p.position.set(x, .62, -6.4); p.rotation.z = (rnd() - .5) * .12; scene.add(p); }
+for (const y of [.45, .8, 1.1]) for (const [a, b] of [[-44, -5], [5, 13]]) { const w = new THREE.Mesh(new THREE.BoxGeometry(b - a, .018, .018), new THREE.MeshBasicMaterial({ color: 0x3a3030 })); w.position.set((a + b) / 2, y, -6.4); scene.add(w); }
+for (const [x, r] of [[-4, .5], [4.2, -.6]]) { const p = inked(new THREE.CylinderGeometry(.06, .07, 1.25, 6), toon(0x8b6a44), 1.2); p.rotation.set(Math.PI / 2 - .2, r, 0); p.position.set(x, .12, -6.1); scene.add(p); }
+// army truck (1930s style) parked behind the gun position
+{ const tr = new THREE.Group(); tr.position.set(-7.5, 0, 16.5); tr.rotation.y = 0.55; scene.add(tr);
+  const olive = toon(0x4f5b3a), dark = toon(0x242528), wood = toon(0x8a6440), glass = toon(0x9fc3d6);
+  const add = (geo, mat, x, y, z, s = 1.04) => { const g = inked(geo, mat, s); g.position.set(x, y, z); tr.add(g); return g; };
+  add(new THREE.BoxGeometry(1.9, .25, 5.4), dark, 0, .62, 0);
+  add(new THREE.BoxGeometry(1.7, 1.25, 1.3), olive, 0, 1.4, -.9);
+  add(new THREE.BoxGeometry(1.25, .85, 1.5), olive, 0, 1.15, -2.3);
+  add(new THREE.BoxGeometry(1.5, .5, .1), glass, 0, 1.75, -1.56, 1.02);
+  add(new THREE.BoxGeometry(2.0, .15, 2.9), wood, 0, .85, 1.25);
+  for (const [x, z, w, d] of [[-.95, 1.25, .08, 2.9], [.95, 1.25, .08, 2.9], [0, 2.66, 2.0, .08]]) add(new THREE.BoxGeometry(w, .6, d), wood, x, 1.18, z);
+  for (const [x, z] of [[-.95, -2.1], [.95, -2.1], [-.95, 1.6], [.95, 1.6]]) { const w = add(new THREE.CylinderGeometry(.45, .45, .3, 16), dark, x, .45, z, 1.06); w.rotation.z = Math.PI / 2;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .32, 10), toon(0x8a8f96)); hub.rotation.z = Math.PI / 2; hub.position.set(x, .45, z); tr.add(hub); }
+  for (const x of [-.45, .45]) add(new THREE.CylinderGeometry(.11, .11, .12, 10), toon(0xfff2c0), x, 1.2, -3.08).rotation.x = Math.PI / 2; }
+// ammunition boxes, spare drum magazines, a canteen
+for (const [x, z, r] of [[2.9, 10.3, .3], [2.3, 11.0, -.2], [3.4, 11.2, .9]]) { const b = inked(new THREE.BoxGeometry(.6, .32, .38), toon(0x7d5a36), 1.05); b.position.set(x, .16, z); b.rotation.y = r; scene.add(b);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(.62, .04, .4), toon(0x6a4a2c)); lid.position.set(x, .34, z); lid.rotation.y = r; scene.add(lid); }
+for (const [x, z] of [[2.75, 10.25], [3.0, 10.4]]) { const p = inked(new THREE.CylinderGeometry(.19, .19, .06, 18), toon(0x4a4d52), 1.06); p.position.set(x, .35 + (x > 2.9 ? .06 : 0), z); scene.add(p); }
+{ const c = inked(new THREE.SphereGeometry(.14, 12, 8), toon(0x6b7a5a), 1.08); c.scale.set(1, 1.2, .6); c.position.set(1.0, .15, 10.5); scene.add(c); }
+
 // ---------------- wheat field (instanced crossed cards, wind sway)
 const uTime = { value: 0 };
 const wheatMat = new THREE.MeshLambertMaterial({ map: canvasTex(wheatTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: 0xfff0d0 });
@@ -102,7 +149,8 @@ wheatMat.onBeforeCompile = (sh) => { sh.uniforms.uTime = uTime;
     `#include <begin_vertex>
      vec4 ip = instanceMatrix * vec4(0.,0.,0.,1.);
      float sway = sin(uTime*1.6 + ip.x*.35 + ip.z*.22) * .07 + sin(uTime*3.1 + ip.z*.9) * .025;
-     transformed.x += sway * uv.y; transformed.z += sway * .5 * uv.y;`); };
+     transformed.x += sway * uv.y; transformed.z += sway * .5 * uv.y;`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= mix(0.5, 1.05, smoothstep(0.0, 0.65, vMapUv.y));'); };
 const wheatGeo = (() => { const a = new THREE.PlaneGeometry(1.5, 1.15); a.translate(0, 0.575, 0); const b = a.clone(); b.rotateY(Math.PI / 2);
   const g = new THREE.BufferGeometry(); const m = (k) => [...a.attributes[k].array, ...b.attributes[k].array];
   g.setAttribute('position', new THREE.Float32BufferAttribute(m('position'), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(m('normal'), 3));
@@ -152,7 +200,7 @@ const cuCard = CARDMAT(CU.grim, 1.1, 1.1); cuCard.position.set(1.85, 0.62, 8.85)
 
 // emus: one atlas, instanced crowd with per-instance frame + flip
 const atlas = canvasTex(emuAtlas());
-const N = 360, EMU = 1.95;
+const N = 520, EMU = 1.95;
 const emuMat = new THREE.MeshBasicMaterial({ map: atlas, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xfff1e0 });
 emuMat.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute float aFrame; attribute float aFlip;\n' + sh.vertexShader.replace('#include <uv_vertex>',
   `#include <uv_vertex>
@@ -162,6 +210,14 @@ const emuGeo = new THREE.PlaneGeometry(EMU, EMU); emuGeo.translate(0, EMU / 2, 0
 const aFrame = new THREE.InstancedBufferAttribute(new Float32Array(N), 1), aFlip = new THREE.InstancedBufferAttribute(new Float32Array(N), 1);
 emuGeo.setAttribute('aFrame', aFrame); emuGeo.setAttribute('aFlip', aFlip);
 const emus = new THREE.InstancedMesh(emuGeo, emuMat, N); emus.frustumCulled = false; scene.add(emus);
+for (let i = 0; i < N; i++) { const k = .82 + rnd() * .22; emus.setColorAt(i, new THREE.Color(k, k * (.97 + rnd() * .05), k * (.93 + rnd() * .06))); }
+// dust kicked up by running feet (one puff card per emu, scaled by stride)
+const dustMat = new THREE.MeshBasicMaterial({ map: null, transparent: true, opacity: .55, depthWrite: false, color: 0xe0b48a });
+const dust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, .7), dustMat, N); dust.frustumCulled = false; scene.add(dust);
+// a few crows circling over the field
+const birdTx = [birdTex(1), birdTex(0)].map(cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; });
+const birds = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .7), new THREE.MeshBasicMaterial({ map: birdTx[0], alphaTest: .5, side: THREE.DoubleSide, fog: false }));
+  scene.add(m); birds.push({ m, r: 10 + rnd() * 14, h: 16 + rnd() * 8, sp: .25 + rnd() * .15, ph: rnd() * 6.28, c: V(-6 + rnd() * 8, 0, -22 + rnd() * 8) }); }
 const blobGeo = new THREE.CircleGeometry(0.5, 16); blobGeo.rotateX(-Math.PI / 2);
 const blobs = new THREE.InstancedMesh(blobGeo, new THREE.MeshBasicMaterial({ color: 0x5a2a14, transparent: true, opacity: .35, depthWrite: false }), N); blobs.frustumCulled = false; scene.add(blobs);
 const E = []; for (let i = 0; i < N; i++) E.push({ x0: -38 + rnd() * 76, z0: -92 + rnd() * 72, rise: 15.6 + rnd() * 1.0, ph: rnd() * 10, sc: .9 + rnd() * .2, ang: (rnd() - .5) * 2.6, del: rnd() * .5, sway: rnd() * 6 });
@@ -182,7 +238,7 @@ const pz = (e, t) => {   // emu state at time t -> {x, z, y, moving dir, run}
 // ---------------- effects: muzzle flash, dust puffs, brass casings
 const flash = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: canvasTex(flashTex()), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
 scene.add(flash);
-const puffTx = canvasTex(puffTex());
+const puffTx = canvasTex(puffTex()); dustMat.map = puffTx; dustMat.needsUpdate = true;
 const PUFF = []; for (let k = 0; k < 26; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: puffTx, transparent: true, depthWrite: false }));
   scene.add(m); PUFF.push({ m, t0: 25.45 + k * 0.105, x: -7 + rnd() * 14, z: -6.5 - rnd() * 11 }); }
 const CAS = []; for (let k = 0; k < 28; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 6), toon(0xd9a93a)); scene.add(c); CAS.push({ c, t0: 25.3 + k * 0.1, vx: 0.9 + rnd() * .5, vy: 1.4 + rnd() * .6, vz: rnd() * .4 }); }
@@ -271,8 +327,12 @@ window.render = (t) => {
     tmpQ.setFromAxisAngle(UP, Math.atan2(camera.position.x - s.x, camera.position.z - s.z)); tmpS.setScalar(e.sc);
     tmpM.compose(V(s.x, s.y + bob, s.z), tmpQ, tmpS); emus.setMatrixAt(i, tmpM);
     tmpM.compose(V(s.x, 0.03 + Math.max(0, s.y), s.z), new THREE.Quaternion(), V(e.sc, 1, e.sc * .7)); blobs.setMatrixAt(i, s.y < -0.5 ? new THREE.Matrix4().makeScale(0, 0, 0) : tmpM);
+    const kick = s.y < -0.3 ? 0 : s.run ? .55 + .7 * Math.abs(Math.sin((t * 7 + e.ph) * Math.PI)) : s.moving ? .28 * Math.abs(Math.sin((t * 3.6 + e.ph) * Math.PI)) : 0;
+    tmpM.compose(V(s.x - d.x * .5, 0.22 + kick * .15, s.z - d.z * .5), tmpQ, V(kick * 1.3, kick, 1)); dust.setMatrixAt(i, tmpM);
   }
-  emus.instanceMatrix.needsUpdate = blobs.instanceMatrix.needsUpdate = aFrame.needsUpdate = aFlip.needsUpdate = true;
+  emus.instanceMatrix.needsUpdate = blobs.instanceMatrix.needsUpdate = dust.instanceMatrix.needsUpdate = aFrame.needsUpdate = aFlip.needsUpdate = true;
+  for (const b of birds) { const a = b.ph + t * b.sp; b.m.position.set(b.c.x + Math.cos(a) * b.r, b.h + Math.sin(t * .7 + b.ph) * .8, b.c.z + Math.sin(a) * b.r);
+    face(b.m); b.m.material.map = birdTx[Math.floor(t * 5 + b.ph * 3) % 2]; b.m.scale.x = Math.sin(a) > 0 ? -1 : 1; }
   // ---- effects
   flash.visible = firing && fr % 3 !== 2;
   if (flash.visible) { flash.position.copy(MUZZLE); face(flash); flash.rotation.z = hash(fr) * 6.28; flash.scale.setScalar(.7 + hash(fr + 7) * .6); }

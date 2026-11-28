@@ -37,10 +37,14 @@ function emuSide(x, run, step) {
   const nx = run ? 95 : 120, ny = run ? 85 : 40;
   x.fillStyle = NECK; pen(x, 8);
   x.beginPath(); x.moveTo(140, 130); x.quadraticCurveTo(nx + 10, 110, nx - 6, ny + 20); x.lineTo(nx + 18, ny + 26); x.quadraticCurveTo(nx + 34, 110, 168, 120); x.closePath(); x.fill(); x.stroke();
+  // neck feather tufts + throat
+  pen(x, 3); for (let k = 0; k < 5; k++) { const yy = 120 - k * 16 + (run ? 6 : 0), xx = 150 - k * (run ? 9 : 5); x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx - 7, yy + 6); x.stroke(); }
   // head
   ell(x, nx + 4, ny + 8, 22, 19, 0, '#5c6f8a', 7);
+  x.fillStyle = '#3d2f25'; x.beginPath(); x.ellipse(nx + 12, ny + 2, 13, 14, 0.4, 0, 7); x.fill();      // dark crown feathers
   x.fillStyle = '#3a3a40'; pen(x, 6); x.beginPath(); x.moveTo(nx - 14, ny + 4); x.lineTo(nx - 38, ny + 13); x.lineTo(nx - 14, ny + 18); x.closePath(); x.fill(); x.stroke();
-  ell(x, nx - 2, ny + 4, 7, 7, 0, EYE, 3); ell(x, nx - 4, ny + 4, 3, 3, 0, INK, 0);
+  line(x, [nx - 34, ny + 12, nx - 16, ny + 11], 2);                                                      // beak line
+  ell(x, nx - 2, ny + 4, 7, 7, 0, EYE, 3); ell(x, nx - 4, ny + 4, 3, 3, 0, INK, 0); ell(x, nx - 5, ny + 2, 1.4, 1.4, 0, '#fff', 0);
   x.restore();
 }
 function emuFront(x, step, back, stare) {
@@ -62,7 +66,8 @@ function emuFront(x, step, back, stare) {
   ell(x, 170, 34, 24, 23, 0, '#5c6f8a', 7);
   if (back) return;
   // face toward viewer: big cartoon eyes, short beak
-  for (const d of [-1, 1]) { ell(x, 170 + d * 11, 28, 9, stare ? 6 : 10, 0, EYE, 3); ell(x, 170 + d * 11, 29, 4, 4, 0, INK, 0); }
+  x.fillStyle = '#3d2f25'; x.beginPath(); x.ellipse(170, 18, 18, 9, 0, 0, 7); x.fill();                      // crown feathers
+  for (const d of [-1, 1]) { ell(x, 170 + d * 11, 28, 9, stare ? 6 : 10, 0, EYE, 3); ell(x, 170 + d * 11, 29, 4, 4, 0, INK, 0); ell(x, 168 + d * 11, 26, 1.5, 1.5, 0, '#fff', 0); }
   if (stare) { pen(x, 5); x.beginPath(); x.moveTo(154, 17); x.lineTo(167, 23); x.moveTo(186, 17); x.lineTo(173, 23); x.stroke(); }
   x.fillStyle = '#3a3a40'; pen(x, 5); x.beginPath(); x.moveTo(161, 42); x.lineTo(179, 42); x.lineTo(170, 57); x.closePath(); x.fill(); x.stroke();
 }
@@ -83,6 +88,10 @@ function slouchHat(x, hx, hy, s = 1) {
   x.beginPath(); x.moveTo(-34, 4); x.quadraticCurveTo(-30, -38, 0, -40); x.quadraticCurveTo(30, -38, 34, 4); x.closePath(); x.fill(); x.stroke();
   x.fillStyle = '#4a3c25'; x.fillRect(-33, -6, 66, 9); pen(x, 5); x.strokeRect(-33, -6, 66, 9);  // puggaree band
   x.fillStyle = HAT; pen(x, 7); x.beginPath(); x.moveTo(30, 6); x.quadraticCurveTo(58, -6, 60, -34); x.quadraticCurveTo(40, -20, 26, -4); x.closePath(); x.fill(); x.stroke(); // brim pinned up
+  // Rising Sun badge on the turned-up brim
+  x.fillStyle = '#d8b04a'; pen(x, 3); x.beginPath(); x.arc(44, -12, 8, Math.PI, 0); x.closePath(); x.fill(); x.stroke();
+  x.strokeStyle = '#d8b04a'; x.lineWidth = 2; for (let k = 0; k < 7; k++) { const a = Math.PI + k / 6 * Math.PI; x.beginPath(); x.moveTo(44 + Math.cos(a) * 9, -12 + Math.sin(a) * 9); x.lineTo(44 + Math.cos(a) * 14, -12 + Math.sin(a) * 14); x.stroke(); }
+  x.strokeStyle = '#3d3220'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(-28, 4); x.quadraticCurveTo(-8, 52, 22, 42); x.stroke();   // chin strap
   x.restore();
 }
 function face(x, cx, cy, mood, look = -1, mous = false) {
@@ -104,19 +113,31 @@ function face(x, cx, cy, mood, look = -1, mous = false) {
 }
 export function soldierProne(mood, who) {
   const cv = document.createElement('canvas'); cv.width = 600; cv.height = 220; const x = cv.getContext('2d');
-  // legs to the right, boots
+  // legs to the right, puttees (wound leg wraps) and boots
   for (const [y, d] of [[170, 0], [186, 14]]) { line(x, [300, y - 6, 470 + d, y], 26); x.strokeStyle = KHAKI2; x.lineWidth = 16; x.beginPath(); x.moveTo(300, y - 6); x.lineTo(470 + d, y); x.stroke();
-    ell(x, 490 + d, y - 4, 22, 14, 0.4, '#3b2a1c', 6); }
+    x.strokeStyle = '#5a4c2c'; x.lineWidth = 2.5; for (let k = 0; k < 6; k++) { const px = 405 + d + k * 9; x.beginPath(); x.moveTo(px, y - 9); x.lineTo(px + 6, y + 6); x.stroke(); }
+    ell(x, 490 + d, y - 4, 22, 14, 0.4, '#3b2a1c', 6); line(x, [482 + d, y - 12, 492 + d, y - 2], 2); }
   // body
   x.fillStyle = KHAKI; pen(x, 8); x.beginPath(); x.ellipse(250, 160, 105, 38, -0.06, 0, Math.PI * 2); x.fill(); x.stroke();
-  line(x, [200, 128, 214, 196], 5);  // belt line
+  x.fillStyle = KHAKI2; x.beginPath(); x.ellipse(262, 176, 92, 18, -0.06, 0, Math.PI); x.fill();            // shade on the underside
+  // webbing belt with ammunition pouches, water bottle
+  x.fillStyle = '#c9b98a'; pen(x, 4); x.save(); x.translate(207, 162); x.rotate(1.35); x.fillRect(-36, -7, 72, 14); x.strokeRect(-36, -7, 72, 14); x.restore();
+  for (const py of [138, 158]) { x.fillStyle = '#b9a874'; pen(x, 4); x.fillRect(176, py, 20, 16); x.strokeRect(176, py, 20, 16); }
+  ell(x, 300, 136, 14, 18, 0, '#6b7a5a', 4); line(x, [300, 118, 300, 112], 4);
+  line(x, [300, 122, 318, 128, 336, 138], 2);                                                               // sleeve / crease lines
   // arms reaching forward
   line(x, [190, 150, 120, 170, 78, 168], 18); x.strokeStyle = KHAKI2; x.lineWidth = 9; x.beginPath(); x.moveTo(190, 150); x.lineTo(120, 170); x.lineTo(78, 168); x.stroke();
   ell(x, 74, 168, 10, 10, 0, SKIN, 5);
   // head raised, looking left
   face(x, 120, 108, mood, -1, who === 'meredith');
   slouchHat(x, 124, 72, 0.9);
-  if (who === 'mcmurray') { line(x, [60, 120, 40, 112], 9); }   // pointing
+  if (who === 'mcmurray') {   // Lee-Enfield rifle held forward
+    x.save(); x.translate(10, 176); x.rotate(-0.05);
+    x.fillStyle = '#7a4b26'; pen(x, 5); x.fillRect(40, -6, 150, 12); x.strokeRect(40, -6, 150, 12);
+    x.fillStyle = '#3a3c40'; x.fillRect(0, -3, 60, 6); x.strokeRect(0, -3, 60, 6); x.restore(); }
+  if (who === 'meredith') {   // binoculars on a strap
+    x.fillStyle = '#2f3134'; pen(x, 4); x.fillRect(150, 140, 16, 22); x.strokeRect(150, 140, 16, 22); x.fillRect(168, 140, 16, 22); x.strokeRect(168, 140, 16, 22);
+    line(x, [158, 140, 150, 124, 176, 124, 176, 140], 2); }
   return cv;
 }
 export function meredithCU(mood) {   // head and shoulders, 512x512, facing camera
@@ -134,12 +155,14 @@ export function meredithCU(mood) {   // head and shoulders, 512x512, facing came
 export function wheatTex() {
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256; const x = cv.getContext('2d');
   let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 44; i++) {
-    const bx = 20 + r() * 216, top = 30 + r() * 60, lean = (r() - .5) * 30, c = ['#d9a441', '#e8b85a', '#c48a2e', '#f0c870'][i % 4];
-    x.strokeStyle = '#a5741f'; x.lineWidth = 4; x.beginPath(); x.moveTo(bx, 256); x.quadraticCurveTo(bx + lean * .3, 160, bx + lean, top + 30); x.stroke();
-    x.strokeStyle = c; x.lineWidth = 2.5; x.beginPath(); x.moveTo(bx, 256); x.quadraticCurveTo(bx + lean * .3, 160, bx + lean, top + 30); x.stroke();
-    x.fillStyle = c; x.strokeStyle = '#7a4f12'; x.lineWidth = 2;
-    x.beginPath(); x.ellipse(bx + lean, top + 14, 7, 20, lean * 0.01, 0, 7); x.fill(); x.stroke();
+  for (let i = 0; i < 70; i++) {
+    const bx = 14 + r() * 228, top = 24 + r() * 70, lean = (r() - .5) * 34, c = ['#d9a441', '#e8b85a', '#c48a2e', '#f0c870', '#d1983a'][i % 5];
+    x.strokeStyle = '#94661c'; x.lineWidth = 3.2; x.beginPath(); x.moveTo(bx, 256); x.quadraticCurveTo(bx + lean * .3, 160, bx + lean, top + 26); x.stroke();
+    x.strokeStyle = c; x.lineWidth = 1.8; x.beginPath(); x.moveTo(bx, 256); x.quadraticCurveTo(bx + lean * .3, 160, bx + lean, top + 26); x.stroke();
+    // ear: stacked grains + awns
+    const ex = bx + lean, a = lean * 0.012;
+    for (let g = 0; g < 6; g++) { x.fillStyle = c; x.strokeStyle = '#7a4f12'; x.lineWidth = 1.2; x.beginPath(); x.ellipse(ex + (g % 2 ? 3 : -3), top + 4 + g * 4, 3.4, 5, a + (g % 2 ? .4 : -.4), 0, 7); x.fill(); x.stroke(); }
+    x.strokeStyle = '#e9c98a'; x.lineWidth = 0.8; for (let g = 0; g < 4; g++) { x.beginPath(); x.moveTo(ex, top + 4 + g * 5); x.lineTo(ex + (g % 2 ? 9 : -9), top - 8 + g * 4); x.stroke(); }
   }
   return cv;
 }
@@ -149,6 +172,15 @@ export function grassTex() {
   for (let i = 0; i < 22; i++) { const bx = 30 + r() * 68, lean = (r() - .5) * 70, top = 20 + r() * 50;
     x.strokeStyle = ['#a89a52', '#c2b066', '#8d8a46', '#d1bf78'][i % 4]; x.lineWidth = 4; x.lineCap = 'round';
     x.beginPath(); x.moveTo(bx, 128); x.quadraticCurveTo(bx + lean * .2, 80, bx + lean, top); x.stroke(); }
+  return cv;
+}
+export function birdTex(up) {   // small crow in flight, two wing frames
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const x = cv.getContext('2d');
+  x.fillStyle = '#1d1a22'; x.beginPath(); x.ellipse(64, 34, 16, 7, 0, 0, 7); x.fill();
+  x.beginPath(); x.arc(80, 31, 6, 0, 7); x.fill(); x.beginPath(); x.moveTo(85, 30); x.lineTo(94, 32); x.lineTo(85, 34); x.fill();
+  x.beginPath(); x.moveTo(48, 34); x.lineTo(36, 28); x.lineTo(38, 40); x.fill();
+  const wy = up ? -22 : 26;
+  for (const d of [-1, 1]) { x.beginPath(); x.moveTo(58, 32); x.quadraticCurveTo(50 + d * 4, 32 + wy * .6, 26 + d * 4, 32 + wy); x.lineTo(70, 34); x.fill(); }
   return cv;
 }
 export function puffTex() {
