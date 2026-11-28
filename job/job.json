@@ -1,0 +1,7 @@
+{
+ "page": "test3d.html",
+ "fps": 30,
+ "crf": 20,
+ "chunks": [[0, 10], [10, 20], [20, 30]],
+ "note": "30-s cartoon 3D speed test, 3 chunks of 10 s on 3 machines"
+}
