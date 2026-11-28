@@ -6,7 +6,7 @@ const { THREE, renderer, scene, camera, composer, bokeh, grade, sun, aimSun, too
 
 const P = new URLSearchParams(location.search).get('p') || 'p1';
 const TM = await (await fetch('./timing.json')).json();
-const T = TM[P], SS = T.sents, END = T.dur, FPS = 30;
+const T = TM[P] || { sents: [{ s: 0, e: 1 }], dur: 1 }, SS = T.sents, END = T.dur, FPS = 30;
 const S = (i) => Math.max(0, SS[i].s - 0.12), Se = (i) => SS[i].e;
 let sd = 77; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 const hsh = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -332,6 +332,24 @@ PARTS.p6 = [
   { i: 17, set: 'ned', also: ['fence2'], golden: 1, cam: C([80, 2, 41], [84, 2, 41], [80, 1, 30], [84, 1, 30], 44), emu: { mode: 'walk', n: 12, area: [72, 86, 28, 32], dir: [1, 0], v: .9 } },
   { i: 18, set: FARM, golden: 1, cam: C([62, 1.6, 12], [62, 2.2, 13], [80, 1.5, -8], [80, 2, -8], 40), heroes: (lt) => [{ x: 66 + lt * 1.1, z: 8 - lt * 1.4, dx: .6, dz: -.8, moving: true }], end: 1 },
 ];
+
+// thumbnail still (?p=thumb&v=N): render(0.5) then screenshot
+const TV = +(new URLSearchParams(location.search).get('v') || 1);
+const THUMBS = {
+  1: { i: 0, set: FARM, prone: 'shock', cam: C([-1.2, 1.0, 12.6], [-1.2, 1.0, 12.6], [1.2, 1.5, 5], [1.2, 1.5, 5], 44), heroes: () => [{ x: 2.0, z: 7.2, frame: 8, sc: 1.25 }], emu: { mode: 'stand', n: 260, area: [-34, 34, -70, -6] } },
+  2: { i: 0, set: FARM, prone: 'shock', cam: C([2.6, .55, 10.6], [2.6, .55, 10.6], [1.4, 1.6, 6.8], [1.4, 1.6, 6.8], 46), heroes: () => [{ x: 1.4, z: 7.0, frame: 8, sc: 1.2 }], emu: { mode: 'stand', n: 260, area: [-34, 34, -70, -6] } },
+  3: { i: 0, set: FARM, prone: 'shock', golden: 1, cam: C([-1.6, .95, 12.8], [-1.6, .95, 12.8], [.6, 1.6, 5], [.6, 1.6, 5], 44), heroes: () => [{ x: 2.35, z: 8.0, frame: 8, sc: 1.55 }], emu: { mode: 'stand', n: 320, area: [-34, 34, -70, -6] },
+    ov: () => `<div style="position:absolute;left:70px;top:70px;width:900px;line-height:.92;font-size:210px;color:#fff4d8;-webkit-text-stroke:16px #241726;paint-order:stroke fill;text-shadow:0 14px 0 #241726">EMUS<br><span style="color:#ffcf4a">WON?</span></div>
+      <div style="position:absolute;left:84px;top:520px;background:#c0392b;color:#fff4d8;border:8px solid #241726;border-radius:18px;padding:10px 34px;font-size:70px;transform:rotate(-4deg);box-shadow:0 10px 0 #241726">AUSTRALIA 1932</div>` },
+  4: { i: 0, set: FARM, prone: 'shock', golden: 1, cam: C([-1.6, .95, 12.8], [-1.6, .95, 12.8], [.6, 1.6, 5], [.6, 1.6, 5], 44), heroes: () => [{ x: 2.5, z: 8.4, frame: 8, sc: 1.8 }], emu: { mode: 'stand', n: 320, area: [-34, 34, -70, -6] },
+    ov: () => `<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(36,23,38,.45),rgba(36,23,38,0) 55%)"></div><div style="position:absolute;left:70px;top:70px;width:900px;line-height:.92;font-size:210px;color:#fff4d8;-webkit-text-stroke:16px #241726;paint-order:stroke fill;text-shadow:0 14px 0 #241726">EMUS<br><span style="color:#ffcf4a">WON?</span></div>
+      <div style="position:absolute;left:84px;top:520px;background:#c0392b;color:#fff4d8;border:8px solid #241726;border-radius:18px;padding:10px 34px;font-size:70px;transform:rotate(-4deg);box-shadow:0 10px 0 #241726">AUSTRALIA 1932</div>` },
+  5: { i: 0, set: FARM, cam: C([1, 1.95, -1.5], [1, 1.95, -1.5], [1, 1.95, -4], [1, 1.95, -4], 30), heroes: () => [{ x: 1, z: -4, frame: 4, sc: 1.2 }] },
+  6: { i: 0, set: FARM, golden: 1, cam: C([14, 2.4, 14], [14, 2.4, 14], [4, 1.6, -12], [4, 1.6, -12], 50), emu: { mode: 'graze', n: 160, area: [-26, 26, -40, -6] },
+    ov: () => `<div style="position:absolute;left:0;right:0;top:458px;text-align:center"><div style="font-size:86px;line-height:1;color:#fff4d8;-webkit-text-stroke:8px #241726;paint-order:stroke fill;text-shadow:0 8px 0 #241726">TINY TOWN TALES</div>
+      <div style="display:inline-block;margin-top:16px;background:#fff4d8;border:5px solid #241726;border-radius:12px;padding:4px 24px;font-size:32px;box-shadow:0 8px 0 #241726">Big true stories, told small</div></div>` },
+};
+PARTS.thumb = [THUMBS[TV]];
 
 // ================================================================ build shot timeline for this part
 // shots that stand people at z 24-26 put them against the farmhouse front: move those shots 3.5 m out into the yard
