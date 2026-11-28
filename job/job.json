@@ -1,7 +1,8 @@
-{
+﻿{
  "page": "emu/index.html",
  "fps": 30,
  "crf": 18,
  "chunks": [[0, 9.5], [9.5, 19], [19, 28.5], [28.5, 37.5]],
- "note": "EP01 Emu War cold-open sample, 37.5 s"
+ "note": "EP01 cold-open sample v2 171804"
 }
+
