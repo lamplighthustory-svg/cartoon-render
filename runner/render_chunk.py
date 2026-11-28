@@ -1,6 +1,6 @@
 # Renders chunk K of job/job.json from the three.js test page in site/ (GitHub Actions machine or local).
 # usage: python runner/render_chunk.py <k>        (local quick check: python runner/render_chunk.py stills 2,14,25)
-import json, pathlib, subprocess, sys, time
+import json, os, pathlib, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -20,19 +20,20 @@ def serve():   # ES modules do not load from file://, so serve site/ on localhos
     return f'http://127.0.0.1:{s.server_address[1]}/'
 
 
-def open_page(p):
+def open_page(p, page=None):
     base = serve()
     b = p.chromium.launch(args=ARGS)
     pg = b.new_page(viewport={'width': 1920, 'height': 1080})
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
-    pg.goto(base + job['page'])
+    pg.goto(base + (page or os.environ.get('PAGE') or job['page']))
     pg.wait_for_function('window.ready === true', timeout=60000)
     return b, pg, errs
 
 
-if sys.argv[1] == 'stills':
+if __name__ != '__main__': pass
+elif sys.argv[1] == 'stills':
     out = ROOT / 'out'; out.mkdir(exist_ok=True)
     with sync_playwright() as p:
         b, pg, errs = open_page(p)
@@ -43,15 +44,17 @@ if sys.argv[1] == 'stills':
         b.close()
     print('page errors:', errs[:5]); sys.exit(1 if errs else 0)
 
+if __name__ != '__main__': raise SystemExit
 import imageio_ffmpeg
-k = int(sys.argv[1]); t0, t1 = job['chunks'][k]
+k = int(sys.argv[1]); ck = job['chunks'][k]
+page, t0, t1 = (ck if len(ck) == 3 else [None] + list(ck))
 out = f'chunk_{k:03d}.mp4'
 ff = subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', str(fps), '-i', '-',
                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(job.get('crf', 20)), '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
 n = int(round((t1 - t0) * fps)); st = time.time()
 print(f'chunk {k}: {t0}-{t1} ({n} frames)', flush=True)
 with sync_playwright() as p:
-    b, pg, errs = open_page(p)
+    b, pg, errs = open_page(p, page)
     print('GL renderer:', pg.evaluate('render(0)'), flush=True)
     for i in range(n):
         pg.evaluate(f'render({t0 + i / fps})'); ff.stdin.write(pg.screenshot(type='jpeg', quality=92))

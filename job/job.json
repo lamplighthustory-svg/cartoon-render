@@ -1,7 +1,83 @@
-﻿{
- "page": "emu/index.html",
+{
+ "page": "ep01/index.html",
  "fps": 30,
  "crf": 18,
- "chunks": [[0, 9.5], [9.5, 19], [19, 28.5], [28.5, 37.5]],
- "note": "EP01 cold-open sample v3 detail pass"
+ "chunks": [
+  [
+   "ep01/index.html?p=p1",
+   0.0,
+   30.0
+  ],
+  [
+   "ep01/index.html?p=p1",
+   30.0,
+   58.379
+  ],
+  [
+   "ep01/index.html?p=p2",
+   0.0,
+   30.0
+  ],
+  [
+   "ep01/index.html?p=p2",
+   30.0,
+   60.0
+  ],
+  [
+   "ep01/index.html?p=p2",
+   60.0,
+   77.366
+  ],
+  [
+   "ep01/index.html?p=p3",
+   0.0,
+   30.0
+  ],
+  [
+   "ep01/index.html?p=p3",
+   30.0,
+   60.0
+  ],
+  [
+   "ep01/index.html?p=p3",
+   60.0,
+   65.758
+  ],
+  [
+   "ep01/index.html?p=p4",
+   0.0,
+   30.0
+  ],
+  [
+   "ep01/index.html?p=p4",
+   30.0,
+   50.62
+  ],
+  [
+   "ep01/index.html?p=p5",
+   0.0,
+   30.0
+  ],
+  [
+   "ep01/index.html?p=p5",
+   30.0,
+   60.0
+  ],
+  [
+   "ep01/index.html?p=p5",
+   60.0,
+   75.814
+  ],
+  [
+   "ep01/index.html?p=p6",
+   0.0,
+   30.0
+  ],
+  [
+   "ep01/index.html?p=p6",
+   30.0,
+   53.979
+  ]
+ ],
+ "note": "EP01 chapters 1-6"
 }
