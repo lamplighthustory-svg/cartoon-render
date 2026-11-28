@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: job/job.json, sparse-checkout-cone-mode: false }
       - id: p
-        run: echo "ks=$(python3 -c "import json;print(list(range(len(json.load(open('job/job.json'))['chunks']))))")" >> $GITHUB_OUTPUT
+        run: echo "ks=$(python3 -c "import json;print(list(range(len(json.load(open('job/job.json',encoding='utf-8-sig'))['chunks']))))")" >> $GITHUB_OUTPUT
 
   chunk:
     needs: plan

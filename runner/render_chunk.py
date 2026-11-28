@@ -4,7 +4,7 @@ import json, pathlib, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-job = json.load(open(ROOT / 'job' / 'job.json', encoding='utf-8'))
+job = json.load(open(ROOT / 'job' / 'job.json', encoding='utf-8-sig'))
 SITE = ROOT / 'site'
 fps = job.get('fps', 30)
 ARGS = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
