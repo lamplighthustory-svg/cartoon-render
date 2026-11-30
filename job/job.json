@@ -1,3 +1,18 @@
-{ "page": "ep02/index.html?p=p0", "fps": 30, "crf": 18,
-  "chunks": [["ep02/index.html?p=p0", 0.0, 30.0], ["ep02/index.html?p=p0", 30.0, 59.82]],
-  "note": "EP02 Great Moon Hoax cold-open sample (Lamplight photo style)" }
+{
+ "page": "ep02/index.html?p=p0",
+ "fps": 30,
+ "crf": 18,
+ "chunks": [
+  [
+   "ep02/index.html?p=p0",
+   0.0,
+   30.0
+  ],
+  [
+   "ep02/index.html?p=p0",
+   30.0,
+   59.82
+  ]
+ ],
+ "note": "EP02 Great Moon Hoax cold-open sample (Lamplight photo style) v2"
+}
