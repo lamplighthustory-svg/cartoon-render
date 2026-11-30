@@ -23,5 +23,4 @@ with sync_playwright() as p:
     b.close()
 C = 4; sh = Image.new('RGB', (480 * C, 270 * ((len(tiles) + C - 1) // C)))
 for i, im in enumerate(tiles): sh.paste(im, ((i % C) * 480, (i // C) * 270))
-sh.save(out / 'preview_sheet.jpg', quality=85); print('page errors:', errs[:5]); (out / 'errors.txt').write_text('
-'.join(errs))
+sh.save(out / 'preview_sheet.jpg', quality=85); print('page errors:', errs[:5]); (out / 'errors.txt').write_text(chr(10).join(errs))
