@@ -1,0 +1,28 @@
+name: voice
+on:
+  push:
+    paths: ['job/voice.json']
+  workflow_dispatch:
+jobs:
+  proc:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q faster-whisper soundfile scipy numpy
+      - name: Process voice parts (whisper word times, pause cap, tempo, -18 LUFS)
+        run: |
+          mkdir -p vout
+          python - <<'PY'
+          import json, subprocess
+          j = json.load(open('job/voice.json', encoding='utf-8-sig'))
+          for p in j['parts']:
+              subprocess.run(['python', 'runner/voice_proc.py', f'voice/{p}_raw.flac', f'vout/{p}.wav', f'vout/{p}_words.json',
+                              '--tempo', str(j.get('tempo', 1.08)), '--maxpause', str(j.get('maxpause', 0.6))], check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: voice, path: vout/, retention-days: 3 }
