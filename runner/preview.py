@@ -14,13 +14,17 @@ def open_page(p, page):   # same as render_chunk.open_page (that module exits on
     return b, pg, errs
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 cfg = json.load(open(ROOT / 'job' / 'preview.json', encoding='utf-8-sig')); out = ROOT / 'out'; out.mkdir(exist_ok=True)
-tiles = []
+jobs = cfg.get('jobs') or [{'page': cfg['page'], 'times': cfg['times'], 'name': 'preview'}]
+allerr = []
 with sync_playwright() as p:
-    b, pg, errs = open_page(p, cfg['page'])
-    for t in cfg['times']:
-        pg.evaluate(f'render({t})'); f = out / f'still_{t:06.2f}.jpg'; f.write_bytes(pg.screenshot(type='jpeg', quality=88))
-        im = Image.open(f).convert('RGB').resize((480, 270)); ImageDraw.Draw(im).text((6, 4), f'{t:.1f}', fill='yellow'); tiles.append(im)
-    b.close()
-C = 4; sh = Image.new('RGB', (480 * C, 270 * ((len(tiles) + C - 1) // C)))
-for i, im in enumerate(tiles): sh.paste(im, ((i % C) * 480, (i // C) * 270))
-sh.save(out / 'preview_sheet.jpg', quality=85); print('page errors:', errs[:5]); (out / 'errors.txt').write_text(chr(10).join(errs))
+    for jb in jobs:
+        b, pg, errs = open_page(p, jb['page']); tiles = []
+        for t in jb['times']:
+            try: pg.evaluate(f'render({t})')
+            except Exception as e: errs.append(f'{t}: {e}'); continue
+            im = Image.open(__import__('io').BytesIO(pg.screenshot(type='jpeg', quality=85))).convert('RGB').resize((480, 270)); ImageDraw.Draw(im).text((6, 4), f"{jb['name']} {t:.1f}", fill='yellow'); tiles.append(im)
+        b.close(); allerr += [f"{jb['name']} {e}" for e in errs]
+        C = 5; sh = Image.new('RGB', (480 * C, 270 * ((len(tiles) + C - 1) // C)))
+        for i, im in enumerate(tiles): sh.paste(im, ((i % C) * 480, (i // C) * 270))
+        sh.save(out / f"sheet_{jb['name']}.jpg", quality=82)
+print('page errors:', allerr[:20]); (out / 'errors.txt').write_text(chr(10).join(allerr))
