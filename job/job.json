@@ -1,12 +1,98 @@
 {
  "page": "ep03b/index.html?p=p0",
- "fps": 30,
+ "fps": 60,
  "crf": 18,
  "chunks": [
-  ["ep03b/index.html?p=p0", 0.0, 11.0],
-  ["ep03b/index.html?p=p0", 11.0, 22.0],
-  ["ep03b/index.html?p=p0", 22.0, 33.0],
-  ["ep03b/index.html?p=p0", 33.0, 43.072]
+  [
+   "ep03b/index.html?p=p0",
+   0.0,
+   21.536
+  ],
+  [
+   "ep03b/index.html?p=p0",
+   21.536,
+   43.072
+  ],
+  [
+   "ep03b/index.html?p=p1",
+   0.0,
+   22.386
+  ],
+  [
+   "ep03b/index.html?p=p1",
+   22.386,
+   44.772
+  ],
+  [
+   "ep03b/index.html?p=p1",
+   44.772,
+   67.158
+  ],
+  [
+   "ep03b/index.html?p=p2",
+   0.0,
+   16.394
+  ],
+  [
+   "ep03b/index.html?p=p2",
+   16.394,
+   32.787
+  ],
+  [
+   "ep03b/index.html?p=p2",
+   32.787,
+   49.181
+  ],
+  [
+   "ep03b/index.html?p=p3",
+   0.0,
+   21.798
+  ],
+  [
+   "ep03b/index.html?p=p3",
+   21.798,
+   43.596
+  ],
+  [
+   "ep03b/index.html?p=p4",
+   0.0,
+   23.033
+  ],
+  [
+   "ep03b/index.html?p=p4",
+   23.033,
+   46.066
+  ],
+  [
+   "ep03b/index.html?p=p5",
+   0.0,
+   22.997
+  ],
+  [
+   "ep03b/index.html?p=p5",
+   22.997,
+   45.993
+  ],
+  [
+   "ep03b/index.html?p=p5",
+   45.993,
+   68.99
+  ],
+  [
+   "ep03b/index.html?p=p6",
+   0.0,
+   17.492
+  ],
+  [
+   "ep03b/index.html?p=p6",
+   17.492,
+   34.984
+  ],
+  [
+   "ep03b/index.html?p=p6",
+   34.984,
+   52.476
+  ]
  ],
- "note": "EP03 Piggy Bank Problem cold open sample, 2D storybook version (p0)"
+ "note": "EP03 The Piggy Bank Problem, full episode p0-p6, 2D, 60 fps"
 }

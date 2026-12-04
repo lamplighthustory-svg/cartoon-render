@@ -105,7 +105,7 @@ export function pig(x, cx, base, o = {}) {
   const lift = o.lift || 0, sq = o.squash || 0, look = o.look || 0;
   // plinth
   rr(x, cx - 330, GY - 120, 660, 120, 14); fillStroke(x, '#e8dcc6', 8); rr(x, cx - 360, GY - 30, 720, 30, 8); fillStroke(x, '#cdb998', 7);
-  rr(x, cx - 150, GY - 92, 300, 56, 8); fillStroke(x, '#d8b04a', 6); fitText(x, 'THE TOWN PIG', cx, GY - 62, 260, 34);
+  { const pw = o.plinth ? 600 : 300; rr(x, cx - pw / 2, GY - 100, pw, o.plinth ? 72 : 56, 8); fillStroke(x, o.plinth ? '#ffcf4a' : '#d8b04a', 6); fitText(x, o.plinth || 'THE TOWN PIG', cx, GY - (o.plinth ? 63 : 70), pw - 40, o.plinth ? 44 : 34); }
   const fy = GY - 120 - lift;
   x.save(); x.translate(cx, fy); x.scale(1 + sq * .04, 1 - sq * .04);
   // legs
@@ -127,6 +127,12 @@ export function pig(x, cx, base, o = {}) {
   for (const d of [-1, 1]) { x.globalAlpha = .5; ell(x, d * 180, -310, 40, 26, '#ff7f98', 0); x.globalAlpha = 1; }
   ell(x, 0, -300, 105, 78, '#e7849b', 8); for (const d of [-1, 1]) ell(x, d * 38, -300, 18, 26, '#7a2c40', 0);
   pen(x, 6); x.beginPath(); if (o.worry) x.arc(0, -170, 40, Math.PI + .5, -.5); else x.arc(0, -225, 40, .4, Math.PI - .4); x.stroke();
+  if (o.cut != null) {   // window in the left flank: the trust fund pile of bond bundles
+    x.save(); x.beginPath(); x.ellipse(-205, -300, 74, 108, 0, 0, Math.PI * 2); x.fillStyle = '#fff4d8'; x.fill(); x.clip();
+    const n = Math.round(o.cut * 12); for (let k = 0; k < n; k++) { const by = -200 - k * 16; rr(x, -262 + (k % 2) * 8, by - 15, 106, 15, 3); fillStroke(x, '#9fd08a', 3);
+      x.fillStyle = '#2e8a7a'; x.fillRect(-214 + (k % 2) * 8, by - 15, 10, 15); }
+    x.restore(); x.beginPath(); x.ellipse(-205, -300, 74, 108, 0, 0, Math.PI * 2); pen(x, 9, o.cutGlow ? '#ffcf4a' : INK); x.stroke(); }
+  if (o.bandage) { x.save(); x.rotate(-.5); rr(x, 40, -470, 120, 34, 8); fillStroke(x, '#f4d8b0', 5); x.restore(); }
   if (o.sweat) { x.globalAlpha = .9; ell(x, 230, -470 + (o.sweat * 40) % 40, 12, 18, '#9fd0e6', 4); x.globalAlpha = 1; }
   x.restore();
   return { slot: [cx, fy - 538 * (1 - sq * .04)], hatch: [cx + 230, fy - 270] };
@@ -142,3 +148,22 @@ export function ground(x, a, b) {
   x.fillStyle = '#7fae4e'; x.fillRect(a, GY + 430, b - a, 1400); pen(x, 7); x.beginPath(); x.moveTo(a, GY + 430); x.lineTo(b, GY + 430); x.stroke();
   x.fillStyle = '#6f9a3c'; for (let c = Math.floor(a / 90); c < b / 90; c++) { x.beginPath(); x.ellipse(c * 90 + 40, GY + 470 + (c % 3) * 30, 30, 10, 0, 0, 7); x.fill(); }
 }
+
+// ---------------- office interior (world coords 0..1920, floor at GY)
+export function office(x, o = {}) {
+  x.fillStyle = o.wall || '#e8d8b8'; x.fillRect(-400, -200, 2720, GY + 200); x.fillStyle = 'rgba(36,23,38,.06)'; for (let k = -400; k < 2320; k += 80) x.fillRect(k, -200, 40, GY + 200);
+  x.fillStyle = '#a0683a'; x.fillRect(-400, GY - 160, 2720, 160); pen(x, 7); x.beginPath(); x.moveTo(-400, GY - 160); x.lineTo(2320, GY - 160); x.stroke();
+  x.fillStyle = '#8a5a30'; x.fillRect(-400, GY, 2720, 600); x.beginPath(); x.moveTo(-400, GY); x.lineTo(2320, GY); x.stroke();
+  for (let k = -400; k < 2320; k += 120) { pen(x, 3, 'rgba(36,23,38,.35)'); x.beginPath(); x.moveTo(k, GY); x.lineTo(k - 60, GY + 600); x.stroke(); }
+  // window
+  rr(x, 1250, 180, 420, 330, 8); fillStroke(x, '#9fd0e6', 8); pen(x, 6); x.beginPath(); x.moveTo(1460, 180); x.lineTo(1460, 510); x.moveTo(1250, 345); x.lineTo(1670, 345); x.stroke();
+  rr(x, 1230, 500, 460, 24, 4); fillStroke(x, '#fff4d8', 6);
+  // clock + sign
+  ell(x, 420, 230, 70, 70, '#fff4d8', 8); pen(x, 7); x.beginPath(); x.moveTo(420, 230); x.lineTo(420, 180); x.moveTo(420, 230); x.lineTo(455, 245); x.stroke();
+  if (o.sign) { rr(x, 560, 150, 560, 110, 10); fillStroke(x, '#2e8a7a', 8); fitText(x, o.sign, 840, 205, 510, 50, '#fff4d8'); }
+  if (o.flag) { rr(x, 180, 330, 14, 530, 5); fillStroke(x, '#b8a06a', 5); for (let k = 0; k < 7; k++) { x.fillStyle = k % 2 ? '#fff4d8' : '#c0392b'; x.fillRect(194, 340 + k * 22, 230, 22); }
+    x.fillStyle = '#3b6ea8'; x.fillRect(194, 340, 100, 88); pen(x, 6); x.strokeRect(194, 340, 230, 154); }
+  if (o.desk !== false) officeDesk(x, o.deskX || 960);
+}
+export function officeDesk(x, dx) { rr(x, dx - 330, GY - 230, 660, 40, 6); fillStroke(x, '#7a4b26', 7); rr(x, dx - 300, GY - 190, 600, 190, 6); fillStroke(x, '#8a5a30', 7);
+  rr(x, dx - 120, GY - 262, 170, 34, 4); fillStroke(x, '#fff4d8', 5); rr(x, dx + 130, GY - 290, 60, 60, 6); fillStroke(x, '#3a3f4a', 5); }
