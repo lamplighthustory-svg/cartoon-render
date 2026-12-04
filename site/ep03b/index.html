@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tiny Town Tales - EP03 2D</title>
+<style>
+html,body{margin:0;background:#000;overflow:hidden;width:1920px;height:1080px;font-family:'Arial Black',Arial,sans-serif}
+canvas{display:block}
+#ov{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;color:#241726}
+.chap{position:absolute;left:0;right:0;top:360px;text-align:center}
+.chap .cn{font-size:40px;letter-spacing:14px;color:#ffe7b0;-webkit-text-stroke:2px #241726;paint-order:stroke fill}
+.chap .ct{font-size:104px;color:#fff4d8;-webkit-text-stroke:9px #241726;paint-order:stroke fill;text-shadow:0 9px 0 #241726}
+.plate{position:absolute;left:90px;bottom:110px;background:#fff4d8;border:6px solid #241726;border-radius:14px;padding:16px 30px;box-shadow:0 8px 0 #241726;max-width:900px}
+.plate b{display:block;font-size:46px;line-height:1}.plate span{display:block;font:700 28px Arial,sans-serif;margin-top:8px}
+.big{position:absolute;left:0;right:0;top:330px;text-align:center;font-size:220px;color:#fff4d8;-webkit-text-stroke:12px #241726;paint-order:stroke fill;text-shadow:0 12px 0 #241726;line-height:1}
+.big small{display:block;font-size:64px;-webkit-text-stroke:6px #241726;margin-top:24px;letter-spacing:6px;color:#ffcf4a}
+.paper{position:absolute;left:560px;top:170px;width:800px;min-height:520px;background:#f6f0dc;border:6px solid #241726;border-radius:8px;box-shadow:0 14px 0 rgba(0,0,0,.35);padding:40px 60px;box-sizing:border-box}
+.paper h2{font-size:56px;margin:0 0 30px;border-bottom:5px solid #241726;padding-bottom:16px}
+.paper p{font:700 40px 'Courier New',monospace;margin:22px 0}
+.paper.r{left:auto;right:110px;width:720px}
+.stamp{position:absolute;right:60px;bottom:60px;border:10px solid #c0392b;color:#c0392b;font-size:78px;padding:6px 26px;border-radius:12px;background:rgba(255,255,255,.15)}
+.io{position:absolute;left:360px;right:360px;top:330px;background:#fff4d8;border:6px solid #241726;border-radius:18px;padding:40px 50px;box-shadow:0 12px 0 #241726}
+.io .r{display:grid;grid-template-columns:330px 1fr;align-items:center;gap:20px;margin:22px 0;font-size:48px}
+.io i{display:block;height:80px;border:6px solid #241726;border-radius:12px}
+.ttl{position:absolute;left:0;right:0;top:150px;text-align:center}
+.ttl .k{font-size:50px;letter-spacing:14px;color:#ffcf4a;-webkit-text-stroke:8px #241726;text-shadow:0 6px 0 #241726;paint-order:stroke fill;margin-bottom:8px}
+.ttl .t{font-size:124px;line-height:1.02;color:#fff4d8;-webkit-text-stroke:10px #241726;paint-order:stroke fill;text-shadow:0 10px 0 #241726}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.js","three/addons/":"../lib/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module" src="./ep03b.js"></script>
+</body></html>

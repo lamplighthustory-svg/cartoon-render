@@ -1,12 +1,12 @@
 {
- "page": "ep03/index.html?p=p0",
+ "page": "ep03b/index.html?p=p0",
  "fps": 30,
  "crf": 18,
  "chunks": [
-  ["ep03/index.html?p=p0", 0.0, 10.0],
-  ["ep03/index.html?p=p0", 10.0, 20.0],
-  ["ep03/index.html?p=p0", 20.0, 30.0],
-  ["ep03/index.html?p=p0", 30.0, 39.36]
+  ["ep03b/index.html?p=p0", 0.0, 11.0],
+  ["ep03b/index.html?p=p0", 11.0, 22.0],
+  ["ep03b/index.html?p=p0", 22.0, 33.0],
+  ["ep03b/index.html?p=p0", 33.0, 43.072]
  ],
- "note": "EP03 Piggy Bank Problem cold open sample (p0)"
+ "note": "EP03 Piggy Bank Problem cold open sample, 2D storybook version (p0)"
 }
